@@ -44,3 +44,11 @@ O objetivo desta etapa é acompanhar um turno já confirmado entre uma empresa e
 - Chat. O trabalhador e a empresa do turno podem ler e enviar mensagens. Validar também a recuperação da ligação.
 
 Antes de produção, definir contas, associação de participantes por turno, retenção de dados, contestação de presenças e tratamento de falhas de entrega. O registo experimental não determina salários.
+
+## Contas individuais na aplicação móvel
+
+O registo usa e-mail e palavra-passe com confirmação do e-mail. No primeiro acesso, confirmar o nome apresentado e o perfil permanente de trabalhador ou empresa. A empresa vê as suas ofertas e os nomes de quem se candidatou por ordem de inscrição. O trabalhador vê as ofertas publicadas e as próprias candidaturas. Os nomes são declarados pelos titulares e não representam verificação de identidade ou da empresa.
+
+Cada utilizador pode recuperar o acesso por e-mail, terminar sessão ou pedir a eliminação da própria conta com palavra-passe e confirmação explícita. A eliminação apaga o perfil e as candidaturas do trabalhador ou, no caso de uma empresa, as suas ofertas e respetivas candidaturas. Rever retenção legal antes de permitir contratos ou pagamentos reais.
+
+A demonstração por código continua separada. A integração dos turnos completos, chat, notificações, biometria e presenças nas contas individuais faz parte da migração seguinte.

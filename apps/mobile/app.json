@@ -32,6 +32,7 @@
         { "calendarPermission": "Adicionar o turno ao calendário pessoal." }
       ],
       "expo-location",
+      "expo-secure-store",
       "expo-notifications"
     ]
   }

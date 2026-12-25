@@ -1,3 +1,4 @@
+import Accounts from "./Accounts";
 import React, { useEffect, useRef, useState } from "react";
 import {
   Alert,
@@ -62,6 +63,7 @@ function Action({
   );
 }
 export default function App() {
+  const [demo, setDemo] = useState(false);
   return (
     <SafeAreaProvider>
       <SafeAreaView style={{ flex: 1, backgroundColor: "#f4f6fa" }}>
@@ -70,13 +72,17 @@ export default function App() {
           style={{ flex: 1 }}
           behavior={Platform.OS === "ios" ? "padding" : undefined}
         >
-          <Screen />
+          {demo ? (
+            <Screen back={() => setDemo(false)} />
+          ) : (
+            <Accounts demo={() => setDemo(true)} />
+          )}
         </KeyboardAvoidingView>
       </SafeAreaView>
     </SafeAreaProvider>
   );
 }
-function Screen() {
+function Screen({ back }: { back: () => void }) {
   const [key, setKey] = useState(""),
     [data, set] = useState<(Snapshot & { role: Role }) | null>(null);
   const [tab, go] = useState("Turno"),
@@ -222,7 +228,7 @@ function Screen() {
         keyboardShouldPersistTaps="handled"
       >
         <Text style={s.brand}>turno.</Text>
-        <Text style={s.h}>O teu próximo turno</Text>
+        <Action light name="Voltar às contas" run={back} />
         <View style={s.card}>
           <Text style={s.strong}>Entrar na demonstração</Text>
           <Text style={s.copy}>

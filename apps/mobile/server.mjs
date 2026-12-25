@@ -1,3 +1,4 @@
+import { connected, initialize, exchange } from "./database.mjs";
 import http from "node:http";
 import { randomBytes } from "node:crypto";
 import { matches } from "./rules.ts";
@@ -19,7 +20,8 @@ let qr,
   expires = 0,
   subscription;
 const done = new Set();
-function snapshot(role) {
+if (connected) await initialize(state.shift);
+function snapshot(role, state) {
   if (role === "empresa" && !state.exit) {
     if (Date.now() >= expires) {
       qr = "turno:" + token();
@@ -29,11 +31,10 @@ function snapshot(role) {
   }
   return state;
 }
-function action(role, b) {
+function action(state, role, b) {
   const time = Date.now();
   if (typeof b?.id !== "string" || !b.id || b.id.length > 100) throw Error();
-  const key = role + ":" + b.id;
-  if (done.has(key)) return;
+
   const clean = (x) => (typeof x === "string" ? x.trim() : "");
   if (b.type === "chat") {
     const text = clean(b.text);
@@ -59,25 +60,29 @@ function action(role, b) {
       subscription &&
       matches(offer, subscription.city, subscription.minimum)
     ) {
-      fetch("https://exp.host/--/api/v2/push/send", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          to: subscription.push,
-          title: "Novo trabalho na Turno",
-          body: title + " · " + city + " · " + rate + " €/h",
-          channelId: "ofertas",
-        }),
-      })
-        .then((r) => r.json())
-        .then((r) => {
-          if (r.data?.status !== "ok")
-            console.warn("Entrega push não confirmada");
+      return () =>
+        fetch("https://exp.host/--/api/v2/push/send", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            to: subscription.push,
+            title: "Novo trabalho na Turno",
+            body: title + " · " + city + " · " + rate + " €/h",
+            channelId: "ofertas",
+          }),
         })
-        .catch(() => console.warn("Falha no envio push"));
+          .then((r) => r.json())
+          .then((r) => {
+            if (r.data?.status !== "ok")
+              console.warn("Entrega push não confirmada");
+          })
+          .catch(() => console.warn("Falha no envio push"));
     }
   } else if (role === "trabalhador" && b.type === "alerts") {
-    if (!b.push) subscription = undefined;
+    if (!b.push)
+      return () => {
+        subscription = undefined;
+      };
     else {
       if (
         !/^Expo(nent)?PushToken\[[\w-]+\]$/.test(b.push) ||
@@ -86,7 +91,9 @@ function action(role, b) {
         typeof b.city !== "string"
       )
         throw Error();
-      subscription = { push: b.push, city: b.city, minimum: b.minimum };
+      return () => {
+        subscription = { push: b.push, city: b.city, minimum: b.minimum };
+      };
     }
   } else if (
     role === "trabalhador" &&
@@ -101,11 +108,12 @@ function action(role, b) {
       time < expires
     ) {
       state[b.type] = time;
-      expires = 0;
-      qr = undefined;
+      return () => {
+        expires = 0;
+        qr = undefined;
+      };
     } else throw Error();
   } else throw Error();
-  done.add(key);
 }
 http
   .createServer(async (req, res) => {
@@ -120,6 +128,7 @@ http
     }
     try {
       if (req.url !== "/") throw Error();
+      let b;
       if (req.method === "POST") {
         let raw = "";
         req.setEncoding("utf8");
@@ -127,9 +136,24 @@ http
           raw += part;
           if (raw.length > 4096) throw Error();
         }
-        action(role, JSON.parse(raw));
+        b = JSON.parse(raw);
+        if (!b || typeof b.id !== "string" || !b.id || b.id.length > 100)
+          throw Error();
       } else if (req.method !== "GET") throw Error();
-      res.end(JSON.stringify({ role, ...snapshot(role) }));
+      let current = state;
+      if (connected) {
+        const result = await exchange(role, b, action);
+        current = result.state;
+        result.effect?.();
+      } else if (b) {
+        const key = role + ":" + b.id;
+        if (!done.has(key)) {
+          const effect = action(state, role, b);
+          done.add(key);
+          effect?.();
+        }
+      }
+      res.end(JSON.stringify({ role, ...snapshot(role, current) }));
     } catch {
       res.writeHead(400).end("{}");
     }

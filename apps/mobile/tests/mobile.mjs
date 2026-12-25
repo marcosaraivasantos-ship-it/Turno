@@ -22,11 +22,15 @@ test(
   { timeout: 10000 },
   async (t) => {
     const PORT = "18973";
-    const child = spawn(
-      process.execPath,
-      ["--experimental-strip-types", "server.mjs"],
-      { env: { ...process.env, PORT } },
-    );
+    const start = () =>
+      spawn(process.execPath, ["--experimental-strip-types", "server.mjs"], {
+        env: {
+          ...process.env,
+          TURNO_DATABASE_URL: process.env.TURNO_TEST_URL,
+          PORT,
+        },
+      });
+    let child = start();
     t.after(() => child.kill());
     const { empresa: e, trabalhador: w } = JSON.parse(
       (await once(child.stdout, "data"))[0].toString(),
@@ -68,5 +72,14 @@ test(
     await api(w, "offer", offer, 400);
     await api(e, "offer", offer);
     assert.equal((await api(w)).offers[0].rate, 14);
+    if (process.env.TURNO_TEST_URL) {
+      const before = await api(w);
+      child.kill();
+      await once(child, "exit");
+      child = start();
+      const keys = JSON.parse((await once(child.stdout, "data"))[0].toString());
+      await api(w, null, {}, 401);
+      assert.deepEqual(await api(keys.trabalhador), before);
+    }
   },
 );
