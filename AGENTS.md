@@ -97,3 +97,7 @@ No início de cada tarefa, identifica as secções aplicáveis. Executa as verif
 9. Se existir um chatbot, prepara e testa respostas seguras a situações de crise e automutilação.
 
 Valida as obrigações aplicáveis ao mercado com apoio jurídico, incluindo trabalho, fiscalidade e pagamentos. Não uses os valores de multas, receitas, conversões ou custos dos vídeos como factos verificados.
+
+## Aplicação móvel
+
+A migração para React Native com Expo e TypeScript foi aprovada. Desenvolve os fluxos móveis em apps/mobile e preserva dist/ como referência web. Consulta apps/mobile/README.md. Corre npm run check e npm test nessa pasta e verifica os pacotes de ambas as plataformas. Não uses códigos de teste como contas de produção.

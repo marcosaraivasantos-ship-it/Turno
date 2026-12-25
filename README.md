@@ -87,3 +87,9 @@ Este pacote contém uma cópia local do código atual. Alterações que forem fe
 ## Desenvolvimento no Codex
 
 Consulta [os requisitos e o plano de validação](PRD.md). Para testar falhas de armazenamento, executa `python3 tests/storage.py` com Playwright para Python e Chromium instalados. Estas dependências são exclusivas dos testes.
+
+## Aplicação móvel
+
+A primeira versão em React Native e Expo vive em [apps/mobile](apps/mobile/README.md). Inclui um servidor temporário para testar dois perfis. As instruções da demonstração web acima continuam válidas.
+
+Consulta a [lista de tarefas da aplicação móvel](TODO.md).

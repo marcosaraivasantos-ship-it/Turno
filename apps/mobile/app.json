@@ -1,0 +1,38 @@
+{
+  "expo": {
+    "name": "Turno",
+    "slug": "turno-mobile",
+    "version": "0.1.0",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "bundleIdentifier": "pt.turno.demo",
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "Verificar a distância ao turno apenas quando pedires.",
+        "NSCalendarsWriteOnlyAccessUsageDescription": "Adicionar o turno ao calendário pessoal."
+      }
+    },
+    "android": {
+      "package": "pt.turno.demo",
+      "blockedPermissions": ["android.permission.RECORD_AUDIO"]
+    },
+    "plugins": [
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Ler o código QR do turno.",
+          "recordAudioAndroid": false
+        }
+      ],
+      [
+        "expo-local-authentication",
+        { "faceIDPermission": "Desbloquear a Turno com Face ID." }
+      ],
+      [
+        "expo-calendar",
+        { "calendarPermission": "Adicionar o turno ao calendário pessoal." }
+      ],
+      "expo-location",
+      "expo-notifications"
+    ]
+  }
+}

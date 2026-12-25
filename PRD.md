@@ -31,3 +31,16 @@ O caso inicial é o reforço de catering em dias de jogo. A região do Porto ser
 - Rever acesso, retenção, eliminação de dados e obrigações laborais e fiscais com apoio adequado. Validar condições de pagamento antes de qualquer movimentação de dinheiro.
 - Se houver API, medir latência e volume, comprimir respostas e agrupar operações quando útil. Confirmar vagas no servidor antes de apresentar uma contratação como definitiva.
 - A demonstração dispensa subscrições, gravação de sessões, campanhas e lojas móveis. Qualquer integração futura exige uma finalidade e avaliação de custos e privacidade.
+
+## Primeira versão móvel em React Native
+
+O objetivo desta etapa é acompanhar um turno já confirmado entre uma empresa e um trabalhador. A demo web continua disponível durante a migração.
+
+- Presença por QR. A empresa apresenta um código temporário e o trabalhador lê um código distinto para cada entrada e saída. Recusar códigos repetidos e saída antes da entrada.
+- Proximidade opcional. Explicar o que a empresa recebe antes de pedir localização. Manter o QR disponível após recusa. Para a demo, testar 150 m incluindo a margem de erro e precisão até 50 m. Estes valores são propostas.
+- Calendário. Abrir o editor do sistema com título, local e intervalo do turno. Permitir cancelar.
+- Biometria. Oferecer bloqueio local opcional com a biometria do sistema ao entrar e regressar do segundo plano.
+- Alertas. Permitir ativar, alterar e desligar avisos de novas ofertas. Experimentar cidade e tarifa mínima como filtros.
+- Chat. O trabalhador e a empresa do turno podem ler e enviar mensagens. Validar também a recuperação da ligação.
+
+Antes de produção, definir contas, associação de participantes por turno, retenção de dados, contestação de presenças e tratamento de falhas de entrega. O registo experimental não determina salários.
